@@ -31,7 +31,8 @@ def get_llm_response(context: str, query: str) -> str:
     # Initialize the GenAI client
     client = genai.Client(api_key=api_key)
 
-    model = "gemini-2.0-flash"
+    # Override with GEMINI_MODEL in .env if you want a different model
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
     contents = [
         types.Content(
             role="user",
@@ -67,6 +68,6 @@ def get_llm_response(context: str, query: str) -> str:
         contents=contents,
         config=generate_content_config,
     ):
-        response_text += chunk.text
+        response_text += chunk.text or ""
 
     return response_text

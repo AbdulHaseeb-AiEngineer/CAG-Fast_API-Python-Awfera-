@@ -191,7 +191,14 @@ def query_data(
     stored_text = document["content"]
     
     # Get LLM response
-    llm_response = get_llm_response(context=stored_text, query=query)
+    try:
+        llm_response = get_llm_response(context=stored_text, query=query)
+    except Exception as e:
+        logger.error(f"LLM request failed for UUID {uuid_str}: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=502,
+            detail=f"The AI service failed: {str(e)[:300]}",
+        )
     
     # Return comprehensive response
     return {

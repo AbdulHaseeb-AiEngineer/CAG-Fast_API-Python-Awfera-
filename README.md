@@ -17,30 +17,26 @@ An AI-powered REST API that enables intelligent question-answering over PDF docu
 - **Logging System**: Track all operations for debugging and monitoring## 📂 Project Structure
 
 ```
-cag-pdf-chat/
-├── main.py                      # Application entry point
-├── requirements.txt             # Python dependencies
-├── .env.example                 # Environment variables template
-├── .gitignore                   # Git ignore rules
+cag-fastapi/
 ├── README.md                    # This file
-│
-├── logs/                        # Application logs (auto-generated)
-│   └── app_YYYYMMDD.log
-│
-└── src/                         # Source code
-    ├── __init__.py
-    ├── data_store.py            # In-memory data storage
-    │
-    ├── routers/                 # API endpoints
-    │   ├── __init__.py
-    │   └── data_handler.py      # CRUD operations
-    │
-    └── utils/                   # Utility functions
-        ├── __init__.py
-        ├── pdf_processor.py     # PDF text extraction
-        ├── llm_client.py        # Gemini AI integration
-        └── logger.py            # Logging configuration
-            
+├── requirements.txt             # Python dependencies
+└── python_project/              # Application (run commands from here)
+    ├── main.py                  # Application entry point
+    ├── .env                     # Your API key (create from .env.example, git-ignored)
+    ├── .env.example             # Environment variables template
+    ├── .gitignore
+    ├── static/
+    │   └── index.html           # Chat web UI (served at "/")
+    ├── logs/                    # Application logs (auto-generated)
+    │   └── app_YYYYMMDD.log
+    └── src/
+        ├── data_store.py        # In-memory data storage
+        ├── routers/
+        │   └── data_handler.py  # API endpoints
+        └── utils/
+            ├── pdf_processor.py # PDF text extraction
+            ├── llm_client.py    # Gemini AI integration
+            └── logger.py        # Logging configuration
 ```
 ```
 ┌─────────────┐
@@ -87,47 +83,67 @@ Logs are automatically created in the `logs/` directory with daily rotation:
 - Outputs: File and console
 ## Installation
 
-1. **Clone the repository**  
-
+1. **Clone the repository**
 ```bash
-   git clone https://github.com/your-username/your-repo-name.git
-   cd your-repo-name
+git clone https://github.com/your-username/your-repo-name.git
+cd your-repo-name
 ```
-2. **Clone the repository**  
-```
+
+2. **Create and activate a virtual environment**
+```bash
 python -m venv venv
 source venv/bin/activate   # Linux/Mac
 venv\Scripts\activate      # Windows
 ```
-3. **Install the required libraries**
-All dependencies are listed in requirements.txt. Install them with
-```
+(A conda environment works too: `conda activate <env-name>`.)
+
+3. **Install the dependencies** (from the repository root)
+```bash
 pip install -r requirements.txt
 ```
 
 4. **Set up environment variables**
-Create a .env file in the project root and add your Google Gemini API key:
+Inside `python_project/`, copy the template and add your key:
+```bash
+cd python_project
+copy .env.example .env     # Windows  (Linux/Mac: cp .env.example .env)
+```
+Then edit `.env`:
 ```
 GEMINI_API_KEY=your_api_key_here
 ```
-5. **Run the application**
-Start the FastAPI server:
-```
-uvicorn main:p --reload
+Get a key at https://aistudio.google.com/apikey
+
+5. **Run the application** (from `python_project/`)
+```bash
+uvicorn main:app --reload --port 8001
 ```
 
+6. **Open it**
+- Chat UI: http://127.0.0.1:8001/
+- Swagger API docs: http://127.0.0.1:8001/docs
 
-    
+## Using the web UI
+
+1. Enter a username (3+ characters).
+2. Choose a PDF and click **Upload new**.
+3. Select the document in the list, type a question and press **Ask**.
+4. Use **Add to selected** to append another PDF to a document, or **Delete** to remove it.
+
+Documents are stored in memory, so they are lost when the server restarts.
+
 ## Environment Variables
 
-To run this project, you will need to add the following environment variables to your .env file
-
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `GEMINI_API_KEY` | Yes | Google Gemini API key used to answer questions |
+| `GEMINI_MODEL` | No | Gemini model name (default: `gemini-3.5-flash-lite`) |
 
 ## Endpoints Overview
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/` | Welcome page with documentation links |
+| `GET` | `/` | Chat web UI |
 | `POST` | `/api/v1/upload/{uuid}` | Upload a new PDF document |
 | `PUT` | `/api/v1/update/{uuid}` | Append content to existing document |
 | `GET` | `/api/v1/query/{uuid}` | Ask questions about the document |
